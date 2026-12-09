@@ -49,18 +49,18 @@ class RegisterActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
             val dbHelper = DatabaseHelper(this)
-// 当用户点击“注册”按钮时：
+
             val isSuccess = dbHelper.insertUser(username,pwd)
             if (isSuccess) {
                 Toast.makeText(this, "注册成功", Toast.LENGTH_SHORT).show()
-                // 将账号通过 Intent 传回给 LoginActivity
+
                 val intent = Intent().apply {
                     putExtra("registered_username", username)
                 }
                 setResult(RESULT_OK, intent)
-                finish() // 关闭注册页
+                finish()
             } else {
-                // 插入失败，通常是 UNIQUE 约束导致（用户名已存在）
+              
                 Toast.makeText(this, "用户名已存在，请换一个", Toast.LENGTH_SHORT).show()
             }
         }

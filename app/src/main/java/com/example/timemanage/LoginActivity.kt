@@ -14,7 +14,7 @@ import com.google.android.material.textfield.TextInputEditText
 
 class LoginActivity : AppCompatActivity() {
 
-    // 接收注册页传回来的数据
+
     private val registerLauncher = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -39,13 +39,12 @@ class LoginActivity : AppCompatActivity() {
         val etPassword = findViewById<TextInputEditText>(R.id.Password)
         val cbRemember = findViewById<CheckBox>(R.id.cbRemember)
 
-        // 检查自动登录状态
+
         val sp = getSharedPreferences("登录情况", Context.MODE_PRIVATE)
         val isLogin = sp.getBoolean("isLogin", false)
 
         if (isLogin) {
-            // 如果已经登录过，直接进主页。
-            // 注意：为了不让首页崩溃，这里必须传一个 USER_NAME 过去（如果获取不到就传默认值）
+
             val savedUsername = sp.getString("last_username", "同学") ?: "同学"
             val intent = Intent(this, MainActivity::class.java)
             intent.putExtra("USER_NAME", savedUsername)
@@ -54,7 +53,6 @@ class LoginActivity : AppCompatActivity() {
             return
         }
 
-        // 跳转去注册页
         tvGoRegister.setOnClickListener {
             val intent = Intent(this, RegisterActivity::class.java)
             registerLauncher.launch(intent)
@@ -62,7 +60,7 @@ class LoginActivity : AppCompatActivity() {
 
         val dbHelper = DatabaseHelper(this)
 
-        // 登录按钮点击事件
+
         btnLogin.setOnClickListener {
             val username = etUsername.text.toString().trim()
             val password = etPassword.text.toString().trim()
@@ -77,14 +75,14 @@ class LoginActivity : AppCompatActivity() {
             if (isMatch) {
                 Toast.makeText(this, "登录成功", Toast.LENGTH_SHORT).show()
 
-                // 保存自动登录状态和上次登录的用户名
+
                 sp.edit().putBoolean("isLogin", true).apply()
                 sp.edit().putString("last_username", username).apply()
 
                 // 如果勾选了记住账号，保存到 SharedPreferences
                 saveAccountToSp(username, password, cbRemember.isChecked)
 
-                // 跳转主页并传值
+
                 val intent = Intent(this, MainActivity::class.java)
                 intent.putExtra("USER_NAME", username)
                 startActivity(intent)
@@ -93,9 +91,9 @@ class LoginActivity : AppCompatActivity() {
                 Toast.makeText(this, "账号或密码错误", Toast.LENGTH_SHORT).show()
             }
         }
-    } // onCreate 结束
+    }
 
-    // 保存账号密码的方法
+
     fun saveAccountToSp(username: String, password: String, isRemember: Boolean) {
         if (!isRemember) return
         val sp = getSharedPreferences("login_prefs", MODE_PRIVATE)

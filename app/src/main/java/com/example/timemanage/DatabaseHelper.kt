@@ -15,7 +15,7 @@ data class Task(
     val category: String,
     val deadline: String,
     val isPinned: Boolean,
-    val isCompleted: Boolean // 必须加上这个字段
+    val isCompleted: Boolean
 )
 
 data class TaskStats(
@@ -41,23 +41,23 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "TimeManage.d
     }
     fun insertUser(username: String, password: String): Boolean {
         val db = writableDatabase
-        // 直接把账号密码拼进 SQL 语句里
+
         val sql = "INSERT INTO users (username, password) VALUES ('$username', '$password')"
         try {
-            db.execSQL(sql) // 执行插入
-            return true     // 没报错就说明成功了
+            db.execSQL(sql)
+            return true
         } catch (e: Exception) {
-            return false    // 报错了（比如账号重复了）就说明失败
+            return false
         }
     }
     fun checkLogin(username: String, password: String): Boolean {
         val db = readableDatabase
         // 直接拼字符串查询
         val sql = "SELECT * FROM users WHERE username = '$username' AND password = '$password'"
-        val cursor = db.rawQuery(sql, null) // 第二个参数传 null
+        val cursor = db.rawQuery(sql, null)
 
-        val isMatch = cursor.count > 0 // 查到了数量就大于0，就说明账号密码对
-        cursor.close()                // 别忘了关掉
+        val isMatch = cursor.count > 0
+        cursor.close()
         return isMatch
     }
 
