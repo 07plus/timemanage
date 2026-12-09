@@ -1,0 +1,131 @@
+package com.example.timemanage
+
+import android.content.DialogInterface
+import android.content.Intent
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.timemanage.databinding.FragmentHomeBinding
+import java.text.SimpleDateFormat
+import java.util.*
+import kotlin.jvm.java
+
+class `HomeFragment.kt` : Fragment() {
+
+    private var _binding: FragmentHomeBinding? = null
+    private val binding get() = _binding!!
+
+    private lateinit var dbHelper: DatabaseHelper
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = FragmentHomeBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        dbHelper = DatabaseHelper(requireContext())
+
+
+        val username = arguments?.getString("USER_NAME") ?: "同学"
+        val now = Date()
+        val calendar = Calendar.getInstance()
+        calendar.setTime(now)
+        val hour = calendar.get(Calendar.HOUR_OF_DAY)
+        var greetingPrefix = "晚上好"
+        if (hour < 12) {
+            greetingPrefix = "上午好"
+        } else if (hour < 18) {
+            greetingPrefix = "下午好"
+        }
+        binding.tvGreeting.text = username + "，" + greetingPrefix
+
+        val dateFormat = SimpleDateFormat("MM月dd日", Locale.CHINA)
+        binding.tvDate.text = dateFormat.format(now)
+
+
+        binding.ivAvatar.setOnClickListener {
+            val intent = Intent(requireContext(), PersionalActivity::class.java)
+            intent.putExtra("USER_NAME", username)
+            startActivity(intent)
+        }
+
+
+        binding.btnAddTask.setOnClickListener {
+            val intent = Intent(requireContext(), AddTaskActivity::class.java)
+            startActivity(intent)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        loadTaskList()
+    }
+
+    private fun loadTaskList() {
+        val taskList = dbHelper.getAllTasks()
+
+
+        val adapter = `TaskAdapter.kt`(
+            taskList,
+            onCheckChanged = { task, isChecked ->
+                dbHelper.updateTaskStatus(task.id, isChecked)
+                loadTaskList()
+            },
+            onEditClick = { task ->
+                val intent = Intent(requireContext(), AddTaskActivity::class.java)
+                intent.putExtra("TASK_ID", task.id)
+                intent.putExtra("TASK_TITLE", task.title)
+                intent.putExtra("TASK_DESC", task.desc)
+                intent.putExtra("TASK_CATEGORY", task.category)
+                intent.putExtra("TASK_DEADLINE", task.deadline)
+                intent.putExtra("TASK_PINNED", task.isPinned)
+                startActivity(intent)
+            },
+            onDeleteClick = { task ->
+                val builder = AlertDialog.Builder(requireContext())
+                builder.setTitle("删除待办")
+                builder.setMessage("确定要删除【" + task.title + "】吗？")
+
+
+                builder.setPositiveButton("确定", DialogInterface.OnClickListener { dialog, which ->
+                    val success = dbHelper.deleteTask(task.id)
+                    if (success) {
+                        Toast.makeText(requireContext(), "删除成功", Toast.LENGTH_SHORT).show()
+                        loadTaskList()
+                    }
+                })
+
+                builder.setNegativeButton("取消", null)
+                val dialog = builder.create()
+                dialog.show()
+            }
+        )
+
+        binding.rvTodoList.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvTodoList.adapter = adapter
+
+
+        val todayCount = dbHelper.getTodayTaskCount()
+        binding.tvTodayCount.text = todayCount.toString() + "项"
+
+        val upcomingCount = dbHelper.getUpcomingDDLCount()
+        binding.tvDdlCount.text = upcomingCount.toString() + "项"
+
+        val focusMInutes=dbHelper.getTodayFocusMinutes()
+        binding.tvFocusTime.text=focusMInutes.toString()+"分钟"
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+}
