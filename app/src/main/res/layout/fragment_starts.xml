@@ -64,7 +64,7 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- 柱状图卡片 -->
+
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -93,7 +93,7 @@
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
-        <!-- 环形图卡片 (待办完成情况) -->
+
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

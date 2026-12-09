@@ -23,7 +23,7 @@ import com.github.mikephil.charting.formatter.PercentFormatter
 import com.github.mikephil.charting.utils.ColorTemplate
 import java.util.ArrayList
 
-class `StatsFragment.kt` : Fragment() {
+class StatsFragment : Fragment() {
 
     private var _binding: View? = null
     private lateinit var dbHelper: DatabaseHelper
@@ -34,8 +34,8 @@ class `StatsFragment.kt` : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        // 确保你的 XML 文件名是 fragment_stats
-        val view = inflater.inflate(R.layout.fragment_stats, container, false)
+
+        val view = inflater.inflate(R.layout.fragment_starts, container, false)
         _binding = view
         return view
     }
@@ -47,7 +47,7 @@ class `StatsFragment.kt` : Fragment() {
         barChart = view.findViewById(R.id.barChart_focus)
         pieChart = view.findViewById(R.id.pieChart_completion)
 
-        // 初始化图表样式
+
         barChart.getDescription().setEnabled(false)
         barChart.getLegend().setEnabled(false)
         barChart.setScaleEnabled(false)
@@ -63,14 +63,13 @@ class `StatsFragment.kt` : Fragment() {
         pieChart.getLegend().setTextSize(12f)
         val btnRefresh = view.findViewById<ImageView>(R.id.iv_refresh_stats)
         btnRefresh.setOnClickListener {
-            // 重新加载图表数据
+
             loadChartData()
-            // 提示用户
+
             android.widget.Toast.makeText(requireContext(), "统计已刷新", android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 
-    // 每次切回该页面时，重新加载数据（实现实时更新的关键）
     override fun onResume() {
         super.onResume()
         loadChartData()
@@ -78,7 +77,7 @@ class `StatsFragment.kt` : Fragment() {
 
     private fun loadChartData() {
         try {
-            // ================= 1. 加载柱状图数据 =================
+
             val focusData = dbHelper.getLast7DaysFocusData()
             val entries = ArrayList<BarEntry>()
             val labels = ArrayList<String>()
@@ -87,15 +86,13 @@ class `StatsFragment.kt` : Fragment() {
                 entries.add(BarEntry(0f, 0f))
                 labels.add("无")
             } else {
-                // 普通 for 循环，不用 forEach
                 for (i in 0 until focusData.size) {
                     val pair = focusData.get(i)
                     val dateLabel = pair.first
                     val minutes = pair.second
 
-                    // 添加数据点
                     entries.add(BarEntry(i.toFloat(), minutes.toFloat()))
-                    // 添加 X 轴标签
+
                     labels.add(dateLabel)
                 }
             }
@@ -113,16 +110,15 @@ class `StatsFragment.kt` : Fragment() {
             xAxis.setDrawGridLines(false)
             xAxis.setGranularity(1f)
 
-            barChart.invalidate() // 刷新图表
+            barChart.invalidate()
 
-            // ================= 2. 加载环形图数据 =================
-            val stats = dbHelper.getTaskCompletionData() // 获取真实的 TaskStats 对象
+            val stats = dbHelper.getTaskCompletionData()
             val total = stats.total
             val completed = stats.completed
             val pending = stats.pending
 
             if (total == 0) {
-                // 如果没有任何任务，清除图表
+
                 pieChart.clear()
             } else {
                 val pieEntries = ArrayList<PieEntry>()
@@ -146,14 +142,14 @@ class `StatsFragment.kt` : Fragment() {
                     pieData.setValueFormatter(PercentFormatter(pieChart))
 
                     pieChart.setData(pieData)
-                    pieChart.invalidate() // 刷新图表
+                    pieChart.invalidate()
                 }
             }
 
         }
 
         catch (e: Exception) {
-            // 如果出错，在 Logcat 打印出来
+
             e.printStackTrace()
             Log.e("Stats_Error", "图表加载失败: " + e.message)
         }

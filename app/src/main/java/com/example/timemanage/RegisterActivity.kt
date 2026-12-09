@@ -1,4 +1,4 @@
-package com.example.timemanage_demo
+package com.example.timemanage
 
 import android.content.Intent
 import android.os.Bundle
@@ -7,6 +7,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.timemanage.R
+import com.example.timemanage.DatabaseHelper
 import com.google.android.material.textfield.TextInputEditText
 
 class RegisterActivity : AppCompatActivity() {
@@ -60,7 +61,7 @@ class RegisterActivity : AppCompatActivity() {
                 setResult(RESULT_OK, intent)
                 finish()
             } else {
-              
+
                 Toast.makeText(this, "用户名已存在，请换一个", Toast.LENGTH_SHORT).show()
             }
         }

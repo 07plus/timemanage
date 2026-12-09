@@ -9,7 +9,6 @@
     android:padding="24dp"
     tools:context=".RegisterActivity">
 
-    <!-- 标题 -->
     <TextView
         android:id="@+id/tvRegTitle"
         android:layout_width="wrap_content"
@@ -23,7 +22,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- 账号输入框 -->
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilRegUsername"
         android:layout_width="match_parent"
@@ -47,7 +45,6 @@
             android:maxLines="1" />
     </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- 密码输入框 -->
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilRegPassword"
         android:layout_width="match_parent"
@@ -72,7 +69,7 @@
             android:maxLines="1" />
     </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- 确认密码输入框 -->
+
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilRegPwd2"
         android:layout_width="match_parent"
@@ -97,7 +94,6 @@
             android:maxLines="1" />
     </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- 注册按钮 -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnRegister"
         android:layout_width="match_parent"
@@ -112,7 +108,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tilRegPwd2" />
 
-    <!-- 返回登录 -->
+
     <TextView
         android:id="@+id/tvBackToLogin"
         android:layout_width="wrap_content"

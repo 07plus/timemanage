@@ -9,7 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.timemanage.R
 import com.example.timemanage_demo.Task
 
-class `TaskAdapter.kt`(
+class TaskAdapter(
     private val taskList: List<Task>,
     private val onCheckChanged: (Task, Boolean) -> Unit,
     private val onEditClick: (Task) -> Unit,
@@ -33,20 +33,20 @@ class `TaskAdapter.kt`(
     override fun onBindViewHolder(holder: TaskViewHolder, position: Int) {
         val task = taskList.get(position)
 
-        // 标题拼接
+
         var displayTitle = task.title
         if (task.isPinned) {
-            displayTitle = "📌 [置顶] " + task.title
+            displayTitle = " [置顶] " + task.title
         }
         holder.tvTitle.text = displayTitle
         holder.tvDesc.text = task.desc
         holder.tvInfo.text = task.category + " | " + task.deadline
 
-        // 关键：防止列表复用时状态错乱
+
         holder.cbTask.setOnCheckedChangeListener(null)
         holder.cbTask.setChecked(task.isCompleted)
 
-        // 勾选点击事件
+
         holder.cbTask.setOnClickListener { view ->
             val isChecked = holder.cbTask.isChecked
             onCheckChanged(task, isChecked)

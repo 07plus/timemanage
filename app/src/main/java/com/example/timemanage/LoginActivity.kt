@@ -9,7 +9,9 @@ import android.widget.CheckBox
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.example.timemanage.DatabaseHelper
 import com.example.timemanage.MainActivity
+import com.example.timemanage.RegisterActivity
 import com.google.android.material.textfield.TextInputEditText
 
 class LoginActivity : AppCompatActivity() {

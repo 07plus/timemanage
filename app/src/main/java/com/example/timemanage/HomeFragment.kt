@@ -11,11 +11,13 @@ import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.timemanage.databinding.FragmentHomeBinding
+import com.example.timemanage.DatabaseHelper
+import com.example.timemanage.TaskAdapter
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.jvm.java
 
-class `HomeFragment.kt` : Fragment() {
+class HomeFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
@@ -74,7 +76,7 @@ class `HomeFragment.kt` : Fragment() {
         val taskList = dbHelper.getAllTasks()
 
 
-        val adapter = `TaskAdapter.kt`(
+        val adapter = TaskAdapter(
             taskList,
             onCheckChanged = { task, isChecked ->
                 dbHelper.updateTaskStatus(task.id, isChecked)

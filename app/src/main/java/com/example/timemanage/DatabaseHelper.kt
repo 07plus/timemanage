@@ -1,4 +1,4 @@
-package com.example.timemanage_demo
+package com.example.timemanage
 
 import android.content.ContentValues
 import android.content.Context
@@ -52,7 +52,6 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "TimeManage.d
     }
     fun checkLogin(username: String, password: String): Boolean {
         val db = readableDatabase
-        // 直接拼字符串查询
         val sql = "SELECT * FROM users WHERE username = '$username' AND password = '$password'"
         val cursor = db.rawQuery(sql, null)
 
@@ -61,7 +60,196 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "TimeManage.d
         return isMatch
     }
 
+    fun insertTask(
+        title: String,
+        desc: String,
+        category: String,
+        deadline: String,
+        isPinned: Boolean
+    ): Boolean {
+        val db = writableDatabase
+        val values = ContentValues()
+        values.put("title", title)
+        values.put("description", desc)
+        values.put("category", category)
+        values.put("deadline", deadline)
+        values.put("isPinned", if (isPinned) 1 else 0)
+        values.put("isCompleted", 0)
+        return db.insert("tasks", null, values) != -1L
+    }
 
+    fun updateTask(
+        id: Int,
+        title: String,
+        desc: String,
+        category: String,
+        deadline: String,
+        isPinned: Boolean
+    ): Boolean {
+        val db = writableDatabase
+        val values = ContentValues()
+        values.put("title", title)
+        values.put("description", desc)
+        values.put("category", category)
+        values.put("deadline", deadline)
+        values.put("isPinned", if (isPinned) 1 else 0)
+        return db.update("tasks", values, "id=?", arrayOf(id.toString())) > 0
+    }
+
+
+    fun updateTaskStatus(id: Int, isCompleted: Boolean): Boolean {
+        val db = writableDatabase
+        val values = ContentValues()
+        values.put("isCompleted", if (isCompleted) 1 else 0)
+        return db.update("tasks", values, "id=?", arrayOf(id.toString())) > 0
+    }
+
+    fun getAllTasks(): List<Task> {
+        val taskList = ArrayList<Task>()
+        val db = readableDatabase
+
+        val cursor = db.rawQuery(
+            "SELECT * FROM tasks ORDER BY isPinned DESC, isCompleted ASC, deadline ASC",
+            null
+        )
+
+        if (cursor.moveToFirst()) {
+            do {
+                val id = cursor.getInt(cursor.getColumnIndexOrThrow("id"))
+                val title = cursor.getString(cursor.getColumnIndexOrThrow("title"))
+                val desc = cursor.getString(cursor.getColumnIndexOrThrow("description"))
+                val category = cursor.getString(cursor.getColumnIndexOrThrow("category"))
+                val deadline = cursor.getString(cursor.getColumnIndexOrThrow("deadline"))
+
+                val isPinnedInt = cursor.getInt(cursor.getColumnIndexOrThrow("isPinned"))
+                val isCompletedInt = cursor.getInt(cursor.getColumnIndexOrThrow("isCompleted"))
+
+                val isPinned = isPinnedInt == 1
+                val isCompleted = isCompletedInt == 1
+
+                val task = Task(id, title, desc, category, deadline, isPinned, isCompleted)
+                taskList.add(task)
+            } while (cursor.moveToNext())
+        }
+        cursor.close()
+        return taskList
+    }
+
+    fun deleteTask(id: Int): Boolean {
+        val db = writableDatabase
+        return db.delete("tasks", "id=?", arrayOf(id.toString())) > 0
+    }
+
+    fun getTodayTaskCount(): Int {
+        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA)
+        val today = sdf.format(Date())
+        val db = readableDatabase
+        val cursor = db.rawQuery("SELECT COUNT(*) FROM tasks WHERE deadline = ?", arrayOf(today))
+        var count = 0
+        if (cursor.moveToFirst()) {
+            count = cursor.getInt(0)
+        }
+        cursor.close()
+        return count
+    }
+
+    fun getUpcomingDDLCount(): Int {
+        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA)
+        val today = sdf.format(Date())
+        val db = readableDatabase
+        val cursor = db.rawQuery(
+            "SELECT COUNT(*) FROM tasks WHERE deadline > ? AND deadline != '无期限'",
+            arrayOf(today)
+        )
+        var count = 0
+        if (cursor.moveToFirst()) {
+            count = cursor.getInt(0)
+        }
+        cursor.close()
+        return count
+    }
+
+
+    fun insertFocusRecord(date: String, durationMinutes: Int, goal: String): Boolean {
+        val db = writableDatabase
+        val values = ContentValues()
+        values.put("date", date)
+        values.put("duration_minutes", durationMinutes)
+        values.put("goal", goal)
+        return db.insert("focus_records", null, values) != -1L
+    }
+
+    fun getLast7DaysFocusData(): List<Pair<String, Int>> {
+        val result = ArrayList<Pair<String, Int>>()
+        val db = readableDatabase
+        val displaySdf = SimpleDateFormat("MM-dd", Locale.CHINA)
+        val querySdf = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA)
+
+        for (i in 6 downTo 0) {
+            val calendar = Calendar.getInstance()
+            calendar.add(Calendar.DAY_OF_YEAR, -i)
+            val queryDateStr = querySdf.format(calendar.getTime())
+            val displayDateStr = displaySdf.format(calendar.getTime())
+
+            val cursor = db.rawQuery(
+                "SELECT SUM(duration_minutes) FROM focus_records WHERE date = ?",
+                arrayOf(queryDateStr)
+            )
+            var minutes = 0
+            if (cursor.moveToFirst()) {
+                minutes = cursor.getInt(0)
+            }
+            cursor.close()
+            result.add(Pair(displayDateStr, minutes))
+        }
+        return result
+    }
+
+    fun getTaskCompletionData(): TaskStats {
+        val db = readableDatabase
+        var total = 0
+        var completed = 0
+
+        val cursorTotal = db.rawQuery("SELECT COUNT(*) FROM tasks", null)
+        if (cursorTotal.moveToFirst()) total = cursorTotal.getInt(0)
+        cursorTotal.close()
+
+        val cursorCompleted = db.rawQuery("SELECT COUNT(*) FROM tasks WHERE isCompleted = 1", null)
+        if (cursorCompleted.moveToFirst()) completed = cursorCompleted.getInt(0)
+        cursorCompleted.close()
+
+        return TaskStats(total, completed, total - completed)
+    }
+
+    fun getTodayFocusMinutes(): Int {
+        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA)
+        val today = sdf.format(Date())
+        val db = readableDatabase
+
+
+        val cursor = db.rawQuery(
+            "SELECT SUM(duration_minutes) FROM focus_records WHERE date = ?",
+            arrayOf(today)
+        )
+
+        var total = 0
+        if (cursor.moveToFirst()) {
+            total = cursor.getInt(0)
+        }
+        cursor.close()
+        return total
+    }
+
+    fun getTotalFocusMinutes(): Int {
+        val db = readableDatabase
+        val cursor = db.rawQuery("SELECT SUM(duration_minutes) FROM focus_records", null)
+        var total = 0
+        if (cursor.moveToFirst()) {
+            total = cursor.getInt(0)
+        }
+        cursor.close()
+        return total
+    }
 
 }
 
