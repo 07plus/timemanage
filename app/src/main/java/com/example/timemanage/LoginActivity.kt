@@ -1,39 +1,56 @@
-package com.example.timemanage_demo
+package com.example.timemanage
 
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import com.example.timemanage.R
+import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.ActivityResultCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import com.example.timemanage.DatabaseHelper
-import com.example.timemanage.MainActivity
-import com.example.timemanage.RegisterActivity
 import com.google.android.material.textfield.TextInputEditText
 
 class LoginActivity : AppCompatActivity() {
 
-
     private val registerLauncher = registerForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode == RESULT_OK) {
-            val returnedUsername = result.data?.getStringExtra("registered_username") ?: ""
-            if (returnedUsername.isNotEmpty()) {
-                findViewById<TextInputEditText>(R.id.etUsername).setText(returnedUsername)
-                findViewById<TextInputEditText>(R.id.Password).requestFocus()
-                Toast.makeText(this, "注册成功，请登录", Toast.LENGTH_SHORT).show()
+        ActivityResultContracts.StartActivityForResult(),
+        object : ActivityResultCallback<ActivityResult> {
+            override fun onActivityResult(result: ActivityResult) {
+                if (result.resultCode != RESULT_OK) {
+                    return
+                }
+                val data: Intent? = result.data
+                if (data == null) {
+                    return
+                }
+                val returnedUsername: String? = data.getStringExtra("registered_username")
+                if (returnedUsername == null || returnedUsername.isEmpty()) {
+                    return
+                }
+
+                val editUsername = findViewById<TextInputEditText>(R.id.etUsername)
+                editUsername.setText(returnedUsername)
+
+                val editPassword = findViewById<TextInputEditText>(R.id.Password)
+                editPassword.requestFocus()
+
+                Toast.makeText(this@LoginActivity, "注册成功，请登录", Toast.LENGTH_SHORT).show()
             }
         }
-    }
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
-        supportActionBar?.hide()
+
+        val actionBar = getSupportActionBar()
+        if (actionBar != null) {
+            actionBar.hide()
+        }
 
         val tvGoRegister = findViewById<TextView>(R.id.tvGoRegister)
         val btnLogin = findViewById<Button>(R.id.btnLogin)
@@ -41,13 +58,14 @@ class LoginActivity : AppCompatActivity() {
         val etPassword = findViewById<TextInputEditText>(R.id.Password)
         val cbRemember = findViewById<CheckBox>(R.id.cbRemember)
 
-
         val sp = getSharedPreferences("登录情况", Context.MODE_PRIVATE)
         val isLogin = sp.getBoolean("isLogin", false)
 
         if (isLogin) {
-
-            val savedUsername = sp.getString("last_username", "同学") ?: "同学"
+            var savedUsername: String? = sp.getString("last_username", "同学")
+            if (savedUsername == null || savedUsername.length == 0) {
+                savedUsername = "同学"
+            }
             val intent = Intent(this, MainActivity::class.java)
             intent.putExtra("USER_NAME", savedUsername)
             startActivity(intent)
@@ -55,54 +73,67 @@ class LoginActivity : AppCompatActivity() {
             return
         }
 
-        tvGoRegister.setOnClickListener {
-            val intent = Intent(this, RegisterActivity::class.java)
-            registerLauncher.launch(intent)
-        }
+        tvGoRegister.setOnClickListener(object : View.OnClickListener {
+            override fun onClick(v: View?) {
+                val intent = Intent(this@LoginActivity, RegisterActivity::class.java)
+                registerLauncher.launch(intent)
+            }
+        })
 
         val dbHelper = DatabaseHelper(this)
 
+        btnLogin.setOnClickListener(object : View.OnClickListener {
+            override fun onClick(v: View?) {
+                val username = etUsername.getText().toString().trim()
+                val password = etPassword.getText().toString().trim()
 
-        btnLogin.setOnClickListener {
-            val username = etUsername.text.toString().trim()
-            val password = etPassword.text.toString().trim()
+                if (username.length == 0 || password.length == 0) {
+                    Toast.makeText(this@LoginActivity, "请输入账号和密码", Toast.LENGTH_SHORT).show()
+                    return
+                }
 
-            if (username.isEmpty() || password.isEmpty()) {
-                Toast.makeText(this, "请输入账号和密码", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
+                val isMatch = dbHelper.checkLogin(username, password)
+                if (!isMatch) {
+                    Toast.makeText(this@LoginActivity, "账号或密码错误", Toast.LENGTH_SHORT).show()
+                    return
+                }
 
-            val isMatch = dbHelper.checkLogin(username, password)
+                Toast.makeText(this@LoginActivity, "登录成功", Toast.LENGTH_SHORT).show()
 
-            if (isMatch) {
-                Toast.makeText(this, "登录成功", Toast.LENGTH_SHORT).show()
+                val editor = sp.edit()
+                editor.putBoolean("isLogin", true)
+                editor.putString("last_username", username)
+                editor.apply()
 
-
-                sp.edit().putBoolean("isLogin", true).apply()
-                sp.edit().putString("last_username", username).apply()
-
-                // 如果勾选了记住账号，保存到 SharedPreferences
                 saveAccountToSp(username, password, cbRemember.isChecked)
 
-
-                val intent = Intent(this, MainActivity::class.java)
+                val intent = Intent(this@LoginActivity, MainActivity::class.java)
                 intent.putExtra("USER_NAME", username)
                 startActivity(intent)
                 finish()
-            } else {
-                Toast.makeText(this, "账号或密码错误", Toast.LENGTH_SHORT).show()
             }
-        }
+        })
     }
 
+    private fun saveAccountToSp(username: String, password: String, isRemember: Boolean) {
+        if (!isRemember) {
+            return
+        }
 
-    fun saveAccountToSp(username: String, password: String, isRemember: Boolean) {
-        if (!isRemember) return
         val sp = getSharedPreferences("login_prefs", MODE_PRIVATE)
+        val oldSet: MutableSet<String>? = sp.getStringSet("saved_accounts", null)
+        val accountSet = HashSet<String>()
+        if (oldSet != null) {
+            accountSet.addAll(oldSet)
+        }
+
+        val builder = StringBuilder()
+        builder.append(username)
+        builder.append(":")
+        builder.append(password)
+        accountSet.add(builder.toString())
+
         val editor = sp.edit()
-        val accountInfo = "$username:$password"
-        val accountSet = sp.getStringSet("saved_accounts", mutableSetOf())?.toMutableSet() ?: mutableSetOf()
-        accountSet.add(accountInfo)
         editor.putStringSet("saved_accounts", accountSet)
         editor.apply()
     }

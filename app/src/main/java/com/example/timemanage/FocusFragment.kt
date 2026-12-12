@@ -1,4 +1,4 @@
-package com.example.timemanage_demo
+package com.example.timemanage
 
 import android.os.Bundle
 import android.os.CountDownTimer
@@ -12,8 +12,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
-import com.example.timemanage.DatabaseHelper
-import com.example.timemanage.R
 import java.text.SimpleDateFormat
 import java.util.*
 

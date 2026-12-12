@@ -7,14 +7,14 @@ import android.widget.CheckBox
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.timemanage.R
-import com.example.timemanage_demo.Task
+import com.example.timemanage.Task
 
 class TaskAdapter(
     private val taskList: List<Task>,
     private val onCheckChanged: (Task, Boolean) -> Unit,
     private val onEditClick: (Task) -> Unit,
     private val onDeleteClick: (Task) -> Unit
-) : RecyclerView.Adapter<`TaskAdapter.kt`.TaskViewHolder>() {
+) : RecyclerView.Adapter<TaskAdapter.TaskViewHolder>() {
 
     class TaskViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val cbTask: CheckBox = itemView.findViewById(R.id.cb_task)
