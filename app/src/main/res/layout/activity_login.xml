@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:background="#F5F7FA"
     android:padding="24dp"
-    tools:context="com.example.timemanage_demo.LoginActivity">
+    tools:context="com.example.timemanage.LoginActivity">
 <ImageView
     android:id="@+id/ivLogo"
     android:layout_width="100dp"
