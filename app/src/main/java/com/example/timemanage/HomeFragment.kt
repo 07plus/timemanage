@@ -1,11 +1,14 @@
 package com.example.timemanage
 
+import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
@@ -69,8 +72,25 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        loadTaskList()
+
+        loadAvatar()
     }
+
+    private fun loadAvatar() {
+        val ivAvatar = view?.findViewById<ImageView>(R.id.iv_avatar) ?: return
+
+        val uriString = requireContext()
+            .getSharedPreferences("UserPrefs", Context.MODE_PRIVATE)
+            .getString("USER_AVATAR_URI", null)
+
+
+        try {
+            ivAvatar.setImageURI(Uri.parse(uriString))
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
 
     private fun loadTaskList() {
         val taskList = dbHelper.getAllTasks()
