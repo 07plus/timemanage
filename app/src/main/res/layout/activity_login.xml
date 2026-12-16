@@ -16,8 +16,7 @@
     android:src="@drawable/time"
     app:layout_constraintEnd_toEndOf="parent"
     app:layout_constraintStart_toStartOf="parent"
-    app:layout_constraintTop_toTopOf="parent"
-    app:tint="@color/black"/>
+    app:layout_constraintTop_toTopOf="parent"/>
     <TextView
         android:id="@+id/tvTitle"
         android:layout_width="wrap_content"
