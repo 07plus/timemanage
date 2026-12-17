@@ -98,7 +98,7 @@ class StatsFragment : Fragment() {
             }
 
             val barDataSet = BarDataSet(entries, "专注分钟数")
-            barDataSet.colors = ColorTemplate.MATERIAL_COLORS as List<Int?>?
+            barDataSet.colors = ColorTemplate.MATERIAL_COLORS.toList()
             barDataSet.setValueTextSize(12f)
 
             val barData = BarData(barDataSet)

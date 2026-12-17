@@ -72,8 +72,8 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-
         loadAvatar()
+        loadTaskList()
     }
 
     private fun loadAvatar() {
