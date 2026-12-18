@@ -47,13 +47,14 @@ class StatsFragment : Fragment() {
         barChart = view.findViewById(R.id.barChart_focus)
         pieChart = view.findViewById(R.id.pieChart_completion)
 
-
+        // 柱状图外观设置
         barChart.getDescription().setEnabled(false)
         barChart.getLegend().setEnabled(false)
         barChart.setScaleEnabled(false)
         barChart.getAxisRight().setEnabled(false)
         barChart.getAxisLeft().setAxisMinimum(0f)
 
+        // 饼图外观设置
         pieChart.getDescription().setEnabled(false)
         pieChart.setDrawHoleEnabled(true)
         pieChart.setHoleRadius(55f)
@@ -61,6 +62,8 @@ class StatsFragment : Fragment() {
         pieChart.setUsePercentValues(true)
         pieChart.getLegend().setTextColor(Color.BLACK)
         pieChart.getLegend().setTextSize(12f)
+
+        //刷新按钮
         val btnRefresh = view.findViewById<ImageView>(R.id.iv_refresh_stats)
         btnRefresh.setOnClickListener {
 
@@ -70,14 +73,17 @@ class StatsFragment : Fragment() {
         }
     }
 
+
+    //加载图表
     override fun onResume() {
         super.onResume()
         loadChartData()
     }
 
+    // 读取数据库并刷新两张图
     private fun loadChartData() {
         try {
-
+            //柱状图
             val focusData = dbHelper.getLast7DaysFocusData()
             val entries = ArrayList<BarEntry>()
             val labels = ArrayList<String>()
@@ -112,13 +118,15 @@ class StatsFragment : Fragment() {
 
             barChart.invalidate()
 
+
+            //图饼，待办率
             val stats = dbHelper.getTaskCompletionData()
             val total = stats.total
             val completed = stats.completed
             val pending = stats.pending
 
             if (total == 0) {
-
+                // 没有任何待办，清空饼图
                 pieChart.clear()
             } else {
                 val pieEntries = ArrayList<PieEntry>()
@@ -153,6 +161,7 @@ class StatsFragment : Fragment() {
             e.printStackTrace()
             Log.e("Stats_Error", "图表加载失败: " + e.message)
         }
+        //专注时长统计
         val totalMinutes=dbHelper.getTotalFocusMinutes()
         val hours=totalMinutes/60
         val minutes=totalMinutes%60

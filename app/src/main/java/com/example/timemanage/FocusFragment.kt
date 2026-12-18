@@ -32,6 +32,7 @@ class FocusFragment : Fragment() {
     private var isRunning = false
     private var isPaused = false
 
+    // 时间
     private var totalTimeMillis: Long = 25 * 60 * 1000L
     private var timeLeftInMillis: Long = totalTimeMillis
     private var currentGoal: String = ""
@@ -59,6 +60,8 @@ class FocusFragment : Fragment() {
 
         updateTimerText(timeLeftInMillis)
 
+
+        // 开始 、暂停 、继续按钮
         btnStartPause.setOnClickListener {
             if (!isRunning && !isPaused) {
                 startFocus()
@@ -69,6 +72,7 @@ class FocusFragment : Fragment() {
             }
         }
 
+        // 结束按钮
         btnStop.setOnClickListener {
             if (isRunning || isPaused) {
                 showStopDialog()
@@ -99,6 +103,7 @@ class FocusFragment : Fragment() {
         isRunning = true
         isPaused = false
 
+        // 按钮文字和状态显示
         btnStartPause.text = "暂停"
         btnStop.text = "作废"
         tvStatus.text = "专注中：$currentGoal"
@@ -110,12 +115,16 @@ class FocusFragment : Fragment() {
         startCountDown()
     }
 
+
+    // 启动倒计时器
     private fun startCountDown() {
         timer = object : CountDownTimer(timeLeftInMillis, 1000) {
             override fun onTick(millisUntilFinished: Long) {
                 timeLeftInMillis = millisUntilFinished
                 updateTimerText(timeLeftInMillis)
             }
+
+            // 时间到：保存本次专注记录
 
             override fun onFinish() {
                 saveRecordToDatabase(totalTimeMillis)
@@ -136,6 +145,7 @@ class FocusFragment : Fragment() {
         }.start()
     }
 
+    // 暂停：取消计时器，保存剩余时间
     private fun pauseFocus() {
         timer?.cancel()
         isRunning = false
@@ -145,6 +155,7 @@ class FocusFragment : Fragment() {
         tvStatus.text = "已暂停"
     }
 
+    // 继续：用剩余时间重新开始
     private fun resumeFocus() {
         isPaused = false
         isRunning = true
@@ -155,6 +166,7 @@ class FocusFragment : Fragment() {
         startCountDown()
     }
 
+    // 提前结束：弹确认框，确认后不保存记录
     private fun showStopDialog() {
         AlertDialog.Builder(requireContext())
             .setTitle("结束专注")
@@ -167,6 +179,7 @@ class FocusFragment : Fragment() {
             .show()
     }
 
+    //界面复位
     private fun resetFocusUI() {
         isRunning = false
         isPaused = false
@@ -183,6 +196,7 @@ class FocusFragment : Fragment() {
         layoutTimeSetting.visibility = View.VISIBLE
     }
 
+    // 写入专注记录：今天日期、分钟数、目标
     private fun saveRecordToDatabase(totalMillis: Long) {
         val minutes = (totalMillis / 1000 / 60).toInt()
         val date = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA).format(Date())
@@ -199,6 +213,7 @@ class FocusFragment : Fragment() {
         tvTimer.text = String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
     }
 
+    // 视图销毁时取消计时器
     override fun onDestroyView() {
         super.onDestroyView()
         timer?.cancel()

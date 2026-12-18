@@ -39,6 +39,8 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "TimeManage.d
         db.execSQL("DROP TABLE IF EXISTS focus_records")
         onCreate(db)
     }
+
+    // 注册：插入 users 表；失败（如用户名重复）返回 false
     fun insertUser(username: String, password: String): Boolean {
         val db = writableDatabase
 
@@ -50,6 +52,8 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "TimeManage.d
             return false
         }
     }
+
+    // 登录校验：查 users 表里账号密码同时匹配的记录
     fun checkLogin(username: String, password: String): Boolean {
         val db = readableDatabase
         val sql = "SELECT * FROM users WHERE username = '$username' AND password = '$password'"
@@ -60,6 +64,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "TimeManage.d
         return isMatch
     }
 
+    // 新增待办：默认未完成
     fun insertTask(
         title: String,
         desc: String,
@@ -78,6 +83,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "TimeManage.d
         return db.insert("tasks", null, values) != -1L
     }
 
+    // 修改待办：按 id 更新内容
     fun updateTask(
         id: Int,
         title: String,
@@ -96,7 +102,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "TimeManage.d
         return db.update("tasks", values, "id=?", arrayOf(id.toString())) > 0
     }
 
-
+    // 只改完成状态（勾选复选框）
     fun updateTaskStatus(id: Int, isCompleted: Boolean): Boolean {
         val db = writableDatabase
         val values = ContentValues()
@@ -104,6 +110,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "TimeManage.d
         return db.update("tasks", values, "id=?", arrayOf(id.toString())) > 0
     }
 
+    // 查全部待办：置顶优先 → 未完成优先 → 截止日期早的优先
     fun getAllTasks(): List<Task> {
         val taskList = ArrayList<Task>()
         val db = readableDatabase
@@ -135,11 +142,13 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "TimeManage.d
         return taskList
     }
 
+    // 删除待办
     fun deleteTask(id: Int): Boolean {
         val db = writableDatabase
         return db.delete("tasks", "id=?", arrayOf(id.toString())) > 0
     }
 
+    // 今日待办数
     fun getTodayTaskCount(): Int {
         val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA)
         val today = sdf.format(Date())
@@ -153,6 +162,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "TimeManage.d
         return count
     }
 
+    // 即将到来数
     fun getUpcomingDDLCount(): Int {
         val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA)
         val today = sdf.format(Date())
@@ -169,7 +179,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "TimeManage.d
         return count
     }
 
-
+    // 保存专注记录
     fun insertFocusRecord(date: String, durationMinutes: Int, goal: String): Boolean {
         val db = writableDatabase
         val values = ContentValues()
@@ -179,6 +189,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "TimeManage.d
         return db.insert("focus_records", null, values) != -1L
     }
 
+    // 最近 7 天每天专注分钟数
     fun getLast7DaysFocusData(): List<Pair<String, Int>> {
         val result = ArrayList<Pair<String, Int>>()
         val db = readableDatabase
@@ -204,7 +215,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "TimeManage.d
         }
         return result
     }
-
+    // 待办完成率数据
     fun getTaskCompletionData(): TaskStats {
         val db = readableDatabase
         var total = 0
@@ -221,6 +232,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "TimeManage.d
         return TaskStats(total, completed, total - completed)
     }
 
+    // 今日专注分钟
     fun getTodayFocusMinutes(): Int {
         val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA)
         val today = sdf.format(Date())
@@ -240,6 +252,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, "TimeManage.d
         return total
     }
 
+    // 全部专注分钟（统计页顶部总时长）
     fun getTotalFocusMinutes(): Int {
         val db = readableDatabase
         val cursor = db.rawQuery("SELECT SUM(duration_minutes) FROM focus_records", null)

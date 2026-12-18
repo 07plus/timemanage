@@ -19,7 +19,7 @@ class LoginActivity : AppCompatActivity() {
     private val registerLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
         object : ActivityResultCallback<ActivityResult> {
-            override fun onActivityResult(result: ActivityResult) {
+            override fun onActivityResult(result: ActivityResult) {//判断是否已经登陆
                 if (result.resultCode != RESULT_OK) {
                     return
                 }
@@ -27,6 +27,7 @@ class LoginActivity : AppCompatActivity() {
                 if (data == null) {
                     return
                 }
+                //注册返回值，并进行登录
                 val returnedUsername: String? = data.getStringExtra("registered_username")
                 if (returnedUsername == null || returnedUsername.isEmpty()) {
                     return
@@ -47,16 +48,14 @@ class LoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
 
-        val actionBar = getSupportActionBar()
-        if (actionBar != null) {
-            actionBar.hide()
-        }
 
         val tvGoRegister = findViewById<TextView>(R.id.tvGoRegister)
         val btnLogin = findViewById<Button>(R.id.btnLogin)
         val etUsername = findViewById<TextInputEditText>(R.id.etUsername)
         val etPassword = findViewById<TextInputEditText>(R.id.Password)
         val cbRemember = findViewById<CheckBox>(R.id.cbRemember)
+
+
 
         val sp = getSharedPreferences("登录情况", Context.MODE_PRIVATE)
         val isLogin = sp.getBoolean("isLogin", false)
@@ -66,13 +65,14 @@ class LoginActivity : AppCompatActivity() {
             if (savedUsername == null || savedUsername.length == 0) {
                 savedUsername = "同学"
             }
+            //将用户名传入主界面
             val intent = Intent(this, MainActivity::class.java)
             intent.putExtra("USER_NAME", savedUsername)
             startActivity(intent)
             finish()
             return
         }
-
+        //点击进入注册
         tvGoRegister.setOnClickListener(object : View.OnClickListener {
             override fun onClick(v: View?) {
                 val intent = Intent(this@LoginActivity, RegisterActivity::class.java)
@@ -81,7 +81,7 @@ class LoginActivity : AppCompatActivity() {
         })
 
         val dbHelper = DatabaseHelper(this)
-
+        //进行登录，并在数据空中对比账户密码是否存在
         btnLogin.setOnClickListener(object : View.OnClickListener {
             override fun onClick(v: View?) {
                 val username = etUsername.getText().toString().trim()
@@ -100,6 +100,7 @@ class LoginActivity : AppCompatActivity() {
 
                 Toast.makeText(this@LoginActivity, "登录成功", Toast.LENGTH_SHORT).show()
 
+                //islogin为true让下次登录时可跳过登录页面
                 val editor = sp.edit()
                 editor.putBoolean("isLogin", true)
                 editor.putString("last_username", username)
@@ -114,11 +115,12 @@ class LoginActivity : AppCompatActivity() {
             }
         })
     }
-
+//记住密码，将账户和密码存入新的集合中
     private fun saveAccountToSp(username: String, password: String, isRemember: Boolean) {
         if (!isRemember) {
             return
         }
+
 
         val sp = getSharedPreferences("login_prefs", MODE_PRIVATE)
         val oldSet: MutableSet<String>? = sp.getStringSet("saved_accounts", null)

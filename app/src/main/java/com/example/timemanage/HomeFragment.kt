@@ -39,7 +39,7 @@ class HomeFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         dbHelper = DatabaseHelper(requireContext())
 
-
+        //判断时间，并显示正确的文字
         val username = arguments?.getString("USER_NAME") ?: "同学"
         val now = Date()
         val calendar = Calendar.getInstance()
@@ -51,31 +51,32 @@ class HomeFragment : Fragment() {
         } else if (hour < 18) {
             greetingPrefix = "下午好"
         }
-        binding.tvGreeting.text = username + "，" + greetingPrefix
+        binding.tvGreeting.text = "${username},${greetingPrefix}"
 
         val dateFormat = SimpleDateFormat("MM月dd日", Locale.CHINA)
         binding.tvDate.text = dateFormat.format(now)
 
-
+        //点击头像进入个人信息界面
         binding.ivAvatar.setOnClickListener {
             val intent = Intent(requireContext(), PersionalActivity::class.java)
             intent.putExtra("USER_NAME", username)
             startActivity(intent)
         }
 
-
+        //添加待办
         binding.btnAddTask.setOnClickListener {
             val intent = Intent(requireContext(), AddTaskActivity::class.java)
             startActivity(intent)
         }
     }
-
+        //刷新头像和新添待办
     override fun onResume() {
         super.onResume()
         loadAvatar()
         loadTaskList()
     }
 
+    //读取更换的头像，并显示在主页Home Fragment
     private fun loadAvatar() {
         val ivAvatar = view?.findViewById<ImageView>(R.id.iv_avatar) ?: return
 
@@ -91,7 +92,7 @@ class HomeFragment : Fragment() {
         }
     }
 
-
+    // 查数据库，刷新待办列表和三个统计数字
     private fun loadTaskList() {
         val taskList = dbHelper.getAllTasks()
 
@@ -102,6 +103,7 @@ class HomeFragment : Fragment() {
                 dbHelper.updateTaskStatus(task.id, isChecked)
                 loadTaskList()
             },
+            // 点编辑：带任务信息跳到 AddTaskActivity
             onEditClick = { task ->
                 val intent = Intent(requireContext(), AddTaskActivity::class.java)
                 intent.putExtra("TASK_ID", task.id)
@@ -112,6 +114,7 @@ class HomeFragment : Fragment() {
                 intent.putExtra("TASK_PINNED", task.isPinned)
                 startActivity(intent)
             },
+            // 点删除：弹确认框，确认后删除并刷新
             onDeleteClick = { task ->
                 val builder = AlertDialog.Builder(requireContext())
                 builder.setTitle("删除待办")
@@ -135,19 +138,27 @@ class HomeFragment : Fragment() {
         binding.rvTodoList.layoutManager = LinearLayoutManager(requireContext())
         binding.rvTodoList.adapter = adapter
 
-
+        //实时更新专注时间和项目数量
         val todayCount = dbHelper.getTodayTaskCount()
-        binding.tvTodayCount.text = todayCount.toString() + "项"
+        binding.tvTodayCount.text = "${todayCount}项"
 
         val upcomingCount = dbHelper.getUpcomingDDLCount()
-        binding.tvDdlCount.text = upcomingCount.toString() + "项"
+        binding.tvDdlCount.text = "${upcomingCount}项"
 
         val focusMInutes=dbHelper.getTodayFocusMinutes()
-        binding.tvFocusTime.text=focusMInutes.toString()+"分钟"
+        binding.tvFocusTime.text="${focusMInutes}分钟"
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        if (!hidden) {
+            loadAvatar()
+            loadTaskList()
+        }
     }
 }

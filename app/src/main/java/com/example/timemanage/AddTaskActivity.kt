@@ -40,6 +40,7 @@ class AddTaskActivity : AppCompatActivity() {
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         spinnerCategory.adapter = adapter
 
+            //点击日期区域
         tvSelectDate.setOnClickListener(object : View.OnClickListener {
             override fun onClick(v: View?) {
                 val calendar = Calendar.getInstance()
@@ -47,6 +48,7 @@ class AddTaskActivity : AppCompatActivity() {
                 val month = calendar.get(Calendar.MONTH)
                 val day = calendar.get(Calendar.DAY_OF_MONTH)
 
+                // 选完日期的回调
                 val listener = object : DatePickerDialog.OnDateSetListener {
                     override fun onDateSet(view: DatePicker?, y: Int, m: Int, d: Int) {
                         selectedDate = String.format("%04d-%02d-%02d", y, m + 1, d)
@@ -83,6 +85,7 @@ class AddTaskActivity : AppCompatActivity() {
                 spinnerCategory.setSelection(3)
             }
 
+            // 截止日期
             val deadlineExtra = intent.getStringExtra("TASK_DEADLINE")
             var deadline = ""
             if (deadlineExtra != null) {
@@ -98,7 +101,7 @@ class AddTaskActivity : AppCompatActivity() {
             switchPinned.isChecked = intent.getBooleanExtra("TASK_PINNED", false)
             btnSave.text = "更新"
         }
-
+        //保存或更新
         btnSave.setOnClickListener(object : View.OnClickListener {
             override fun onClick(v: View?) {
                 val title = etTitle.text.toString().trim()
@@ -115,7 +118,7 @@ class AddTaskActivity : AppCompatActivity() {
                     Toast.makeText(activity, "标题不能为空", Toast.LENGTH_SHORT).show()
                     return
                 }
-
+                // 根据 editTaskId 决定往数据库“新增”还是“更新”
                 var isSuccess = false
                 if (editTaskId == -1) {
                     isSuccess = dbHelper.insertTask(title, desc, category, deadline, isPinned)
@@ -135,7 +138,7 @@ class AddTaskActivity : AppCompatActivity() {
             }
         })
 
-
+        // 设置截止日当天 23:59 的闹钟提醒
     } private fun setAlarm(deadlineDate: String, taskTitle: String) {
         try {
 
@@ -152,7 +155,7 @@ class AddTaskActivity : AppCompatActivity() {
                     return
                 }
 
-
+                //系统钟服务
                 val alarmManager = getSystemService(ALARM_SERVICE) as android.app.AlarmManager
 
 
@@ -167,13 +170,13 @@ class AddTaskActivity : AppCompatActivity() {
                     android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
                 )
 
-
+                // Android 12+ 检查是否有“精确闹钟”权限
                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
 
                     if (alarmManager.canScheduleExactAlarms()) {
                         alarmManager.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
                     } else {
-
+                        // 没有精确闹钟权限，退化为不精确闹钟
                         alarmManager.set(android.app.AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
                     }
                 } else {

@@ -11,7 +11,7 @@ class NotificationHelper(private val context: Context) {
     // 通知渠道的 ID
     private val CHANNEL_ID = "task_deadline_channel"
 
-
+    // 创建通知渠道
     fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val name = "待办截止提醒"
@@ -26,12 +26,12 @@ class NotificationHelper(private val context: Context) {
         }
     }
 
-
+    // 发一条通知
     fun showNotification(title: String, message: String) {
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle(title)
-            .setContentText(message)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)//小标题
+            .setContentTitle(title)                         //标题
+            .setContentText(message)                        //正文
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
 

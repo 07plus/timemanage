@@ -15,12 +15,14 @@ class RegisterActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_register)
         supportActionBar?.hide()
+        //找到控制件
         val tvBackToLogin = findViewById<TextView>(R.id.tvBackToLogin)
         val btnRegister = findViewById<Button>(R.id.btnRegister)
         val etRegUsername = findViewById<TextInputEditText>(R.id.etRegUsername)
         val etRegPassword = findViewById<TextInputEditText>(R.id.etRegPassword)
         val etRegPwd2 = findViewById<TextInputEditText>(R.id.etRegPwd2)
 
+        //返回登录
         tvBackToLogin.setOnClickListener {
             finish()
         }
@@ -54,7 +56,7 @@ class RegisterActivity : AppCompatActivity() {
             val isSuccess = dbHelper.insertUser(username,pwd)
             if (isSuccess) {
                 Toast.makeText(this, "注册成功", Toast.LENGTH_SHORT).show()
-
+            //返回值
                 val intent = Intent().apply {
                     putExtra("registered_username", username)
                 }

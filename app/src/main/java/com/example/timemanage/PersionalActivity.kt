@@ -20,6 +20,7 @@ class PersionalActivity : AppCompatActivity() {
     private lateinit var ivAvatar: ImageView
     private lateinit var tvUsernameDisplay: TextView
 
+    // 选头像启动器
     private val pickImageLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument(),
         object : ActivityResultCallback<Uri?> {
@@ -37,7 +38,7 @@ class PersionalActivity : AppCompatActivity() {
 
         ivAvatar = findViewById(R.id.ivAvatar)
         tvUsernameDisplay = findViewById(R.id.tvUsernameDisplay)
-
+        // 显示用户名
         val intent = getIntent()
         val username = intent.getStringExtra("USER_NAME")
         if (username != null && username.isEmpty() == false) {
@@ -46,6 +47,7 @@ class PersionalActivity : AppCompatActivity() {
             tvUsernameDisplay.setText("未登录")
         }
 
+        // 加载上次保存的头像
         loadAvatarFromPrefs()
 
         ivAvatar.setOnClickListener(object : View.OnClickListener {
@@ -56,14 +58,16 @@ class PersionalActivity : AppCompatActivity() {
         })
 
         val btnLogout = findViewById<TextView>(R.id.btnLogout)
-
+        //退出登录
         btnLogout.setOnClickListener(object : View.OnClickListener {
             override fun onClick(v: View?) {
+                // 把登录标记改回 false
                 val sp = getSharedPreferences("登录情况", Context.MODE_PRIVATE)
                 val editor = sp.edit()
                 editor.putBoolean("isLogin", false)
                 editor.apply()
 
+                // 清空页面栈，回到登录页
                 val loginIntent = Intent(this@PersionalActivity, LoginActivity::class.java)
                 loginIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 startActivity(loginIntent)
@@ -73,8 +77,8 @@ class PersionalActivity : AppCompatActivity() {
     }
 
     private fun handlePickedImage(uri: Uri) {
-        ivAvatar.setImageURI(uri)
-
+        ivAvatar.setImageURI(uri) // 显示图片
+        // 申请长期读取权限
         try {
             getContentResolver().takePersistableUriPermission(
                 uri,
@@ -92,6 +96,7 @@ class PersionalActivity : AppCompatActivity() {
         Toast.makeText(this, "头像修改成功", Toast.LENGTH_SHORT).show()
     }
 
+    // 进入个人中心时读取上次保存的头像并显示
     private fun loadAvatarFromPrefs() {
         val sharedPref = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val savedUriString = sharedPref.getString(KEY_AVATAR_URI, null)

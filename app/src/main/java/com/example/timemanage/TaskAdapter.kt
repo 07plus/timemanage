@@ -33,7 +33,7 @@ class TaskAdapter(
     override fun onBindViewHolder(holder: TaskViewHolder, position: Int) {
         val task = taskList.get(position)
 
-
+         // 置顶任务在标题前加标记
         var displayTitle = task.title
         if (task.isPinned) {
             displayTitle = " [置顶] " + task.title
@@ -46,12 +46,13 @@ class TaskAdapter(
         holder.cbTask.setOnCheckedChangeListener(null)
         holder.cbTask.setChecked(task.isCompleted)
 
-
+        // 用户点击勾选，把状态交给首页回调
         holder.cbTask.setOnClickListener { view ->
             val isChecked = holder.cbTask.isChecked
             onCheckChanged(task, isChecked)
         }
 
+        // 编辑、删除按钮
         holder.btnEdit.setOnClickListener { onEditClick(task) }
         holder.btnDelete.setOnClickListener { onDeleteClick(task) }
     }
